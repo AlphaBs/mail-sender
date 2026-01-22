@@ -5,6 +5,7 @@ import {
   getTesters,
   getUsersLatestExecution,
   getUsersNoExecutionToday,
+  getNoExecutionTodayEmailHtml,
   sendNoExecutionTodayEmails,
 } from "./service";
 import { readMailText, sendGmailMail } from "./mailer";
@@ -69,6 +70,9 @@ const mailResponseSchema = z.object({
 });
 
 const mailTemplateSchema = z.string();
+const mailTemplatePreviewQuerySchema = z.object({
+  email: z.string().email(),
+});
 
 const noExecutionEmailResultSchema = z.object({
   emails: z.array(z.string()),
@@ -251,6 +255,31 @@ app.openapi(
   async (c) => {
     const text = await readMailText();
     return c.html(text);
+  },
+);
+
+app.openapi(
+  createRoute({
+    method: "get",
+    path: "/emails/template/no-execution-today",
+    request: {
+      query: mailTemplatePreviewQuerySchema,
+    },
+    responses: {
+      200: {
+        description: "Mail template with app list for user",
+        content: {
+          "text/html": {
+            schema: mailTemplateSchema,
+          },
+        },
+      },
+    },
+  }),
+  async (c) => {
+    const { email } = c.req.valid("query");
+    const html = await getNoExecutionTodayEmailHtml(email);
+    return c.html(html);
   },
 );
 

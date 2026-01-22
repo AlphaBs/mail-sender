@@ -13,6 +13,7 @@ const getRequiredEnv = (key: string) => {
 type SendMailInput = {
   to: string;
   subject?: string;
+  html?: string;
 };
 
 export const readMailText = async () => {
@@ -26,11 +27,12 @@ export const readMailText = async () => {
 export const sendGmailMail = async ({
   to,
   subject,
+  html,
 }: SendMailInput): Promise<{ accepted: string[]; messageId: string }> => {
   const user = getRequiredEnv("GMAIL_USER");
   const pass = getRequiredEnv("GMAIL_APP_PASSWORD");
   const fromName = process.env.GMAIL_FROM_NAME ?? "Mail Sender";
-  const mailText = await readMailText();
+  const mailHtml = html ?? (await readMailText());
 
   const transport = nodemailer.createTransport({
     host: "smtp.gmail.com",
@@ -43,7 +45,7 @@ export const sendGmailMail = async ({
     from: `${fromName} <${user}>`,
     to,
     subject: subject ?? "Hello from Mail Sender",
-    html: mailText,
+    html: mailHtml,
   });
 
   const accepted: string[] = (info.accepted ?? []).map((entry) =>
