@@ -15,18 +15,18 @@ export const appTable = pgTable(
   "app",
   {
     id: text().primaryKey(),
-    ownerId: text()
+    ownerId: text("owner_id")
       .notNull()
       .references(() => userTable.id, { onDelete: "cascade" }),
-    packageName: text().notNull().unique(),
+    packageName: text("package_name").notNull().unique(),
     title: text().notNull(),
-    iconUrl: text(),
+    iconUrl: text("icon_url"),
     description: text(),
-    shortDescription: text(),
-    apiSecret: text().notNull(),
-    targetTesters: integer().default(20).notNull(),
-    isActive: boolean().default(true).notNull(),
-    createdAt: timestamp({ mode: "date" }).defaultNow().notNull(),
+    shortDescription: text("short_description"),
+    apiSecret: text("api_secret").notNull(),
+    targetTesters: integer("target_testers").default(20).notNull(),
+    isActive: boolean("is_active").default(true).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   },
   (table) => [
     index("app_ownerId_idx").on(table.ownerId),
@@ -38,12 +38,12 @@ export const appScreenshotTable = pgTable(
   "app_screenshot",
   {
     id: text().primaryKey(),
-    appId: text()
+    appId: text("app_id")
       .notNull()
       .references(() => appTable.id, { onDelete: "cascade" }),
     url: text().notNull(),
     order: integer().default(0).notNull(),
-    createdAt: timestamp({ mode: "date" }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   },
   (table) => [
     index("appScreenshot_appId_order_idx").on(table.appId, table.order),
@@ -54,20 +54,20 @@ export const testerTable = pgTable(
   "tester",
   {
     id: text().primaryKey(),
-    appId: text()
+    appId: text("app_id")
       .notNull()
       .references(() => appTable.id, { onDelete: "cascade" }),
-    userId: text()
+    userId: text("user_id")
       .notNull()
       .references(() => userTable.id, { onDelete: "cascade" }),
-    referralHash: text().notNull().unique(),
+    referralHash: text("referral_hash").notNull().unique(),
     status: text({ enum: ["pending", "verified", "completed", "dropped"] })
       .default("pending")
       .notNull(),
-    verifiedAt: timestamp({ mode: "date" }),
-    retentionEndsAt: timestamp({ mode: "date" }),
-    droppedAt: timestamp({ mode: "date" }),
-    joinedAt: timestamp({ mode: "date" }).defaultNow().notNull(),
+    verifiedAt: timestamp("verified_at", { mode: "date" }),
+    retentionEndsAt: timestamp("retention_ends_at", { mode: "date" }),
+    droppedAt: timestamp("dropped_at", { mode: "date" }),
+    joinedAt: timestamp("joined_at", { mode: "date" }).defaultNow().notNull(),
   },
   (table) => [
     uniqueIndex("tester_appId_userId_idx").on(table.appId, table.userId),
@@ -80,17 +80,17 @@ export const appExecutionTable = pgTable(
   "app_execution",
   {
     id: text().primaryKey(),
-    appId: text()
+    appId: text("app_id")
       .notNull()
       .references(() => appTable.id, { onDelete: "cascade" }),
-    testerId: text()
+    testerId: text("tester_id")
       .notNull()
       .references(() => testerTable.id, { onDelete: "cascade" }),
-    verificationMethod: text({
+    verificationMethod: text("verification_method", {
       enum: ["install_referrer", "google_login", "manual"],
     }).notNull(),
-    deviceInfo: jsonb().$type<Record<string, unknown>>(),
-    executedAt: timestamp({ mode: "date" }).defaultNow().notNull(),
+    deviceInfo: jsonb("device_info").$type<Record<string, unknown>>(),
+    executedAt: timestamp("executed_at", { mode: "date" }).defaultNow().notNull(),
   },
   (table) => [
     index("appExecution_testerId_executedAt_idx").on(

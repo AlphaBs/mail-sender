@@ -5,10 +5,10 @@ export const userTable = pgTable("user", {
   id: text().primaryKey(),
   name: text().notNull(),
   email: text().notNull().unique(),
-  emailVerified: boolean().default(false).notNull(),
+  emailVerified: boolean("email_verified").default(false).notNull(),
   image: text(),
-  createdAt: timestamp({ mode: "date" }).defaultNow().notNull(),
-  updatedAt: timestamp({ mode: "date" })
+  createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { mode: "date" })
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
@@ -18,15 +18,15 @@ export const sessionTable = pgTable(
   "session",
   {
     id: text().primaryKey(),
-    expiresAt: timestamp({ mode: "date" }).notNull(),
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
     token: text().notNull().unique(),
-    createdAt: timestamp({ mode: "date" }).defaultNow().notNull(),
-    updatedAt: timestamp({ mode: "date" })
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
-    ipAddress: text(),
-    userAgent: text(),
-    userId: text()
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
       .notNull()
       .references(() => userTable.id, { onDelete: "cascade" }),
   },
@@ -37,20 +37,20 @@ export const accountTable = pgTable(
   "account",
   {
     id: text().primaryKey(),
-    accountId: text().notNull(),
-    providerId: text().notNull(),
-    userId: text()
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
       .notNull()
       .references(() => userTable.id, { onDelete: "cascade" }),
-    accessToken: text(),
-    refreshToken: text(),
-    idToken: text(),
-    accessTokenExpiresAt: timestamp({ mode: "date" }),
-    refreshTokenExpiresAt: timestamp({ mode: "date" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { mode: "date" }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { mode: "date" }),
     scope: text(),
     password: text(),
-    createdAt: timestamp({ mode: "date" }).defaultNow().notNull(),
-    updatedAt: timestamp({ mode: "date" })
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
@@ -63,9 +63,9 @@ export const verificationTable = pgTable(
     id: text().primaryKey(),
     identifier: text().notNull(),
     value: text().notNull(),
-    expiresAt: timestamp({ mode: "date" }).notNull(),
-    createdAt: timestamp({ mode: "date" }).defaultNow().notNull(),
-    updatedAt: timestamp({ mode: "date" })
+    expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" })
       .defaultNow()
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
