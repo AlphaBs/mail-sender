@@ -1,0 +1,11 @@
+name = "mail-sender"
+main = "index.ts"
+compatibility_date = "2024-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[build]
+command = ""
+
+[vars]
+# Add your environment variables here
+# DB_CONNECTION_URL = "postgres://user:pass@host:5432/dbname"
